@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Attachment Style Quiz</title>
+    <style>
+        :root {
+            --primary-purple: #9b89b3; 
+            --bg-purple: #f3f0f7;
+            --text-dark: #2d2d2d;
+            --accent-purple: #7d6b96;
+            --secure-green: #89b398;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-purple);
+            color: var(--text-dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(155, 137, 179, 0.15);
+            text-align: center;
+            margin: 20px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--primary-purple);
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        h1 { font-size: 1.6rem; margin-bottom: 20px; font-weight: 700; color: var(--accent-purple); }
+        h2 { font-size: 1.2rem; margin: 25px 0 15px; color: var(--accent-purple); border-bottom: 1px solid #eee; padding-bottom: 8px; text-align: left; }
+        .intro-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px; color: #555; }
+        .question-text { font-size: 1.2rem; margin-bottom: 30px; display: block; min-height: 60px; }
+
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn, .start-btn {
+            background: white;
+            border: 2px solid #eaeaea;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .start-btn {
+            background-color: var(--primary-purple);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-weight: bold;
+        }
+        .start-btn:hover { background-color: var(--accent-purple); }
+        .option-btn:hover { border-color: var(--primary-purple); background-color: #faf9fc; }
+
+        .back-btn {
+            background: none; border: none; color: #999; cursor: pointer;
+            font-size: 0.9rem; margin-top: 30px; display: flex; align-items: center; gap: 5px;
+        }
+
+        /* Results Styling */
+        #result-screen { display: none; text-align: left; }
+        .score-row { margin-bottom: 15px; }
+        .score-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+        .score-bar-bg { background: #eee; height: 10px; border-radius: 5px; overflow: hidden; }
+        .score-bar-fill { height: 100%; background: var(--primary-purple); transition: width 1s ease-out; }
+
+        .style-card {
+            background: #fdfcff;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .style-card strong { color: var(--accent-purple); display: block; margin-bottom: 4px; }
+        .style-card p { margin: 0; font-size: 0.9rem; line-height: 1.4; color: #555; }
+        .highlight-card { border: 2px solid var(--primary-purple); background: #f9f7ff; }
+
+        #quiz-screen, #start-screen { display: none; }
+        #start-screen { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div id="start-screen">
+        <h1>Are you securely attached in your relationship?</h1>
+        <p class="intro-text">
+            A securely attached person finds it easy to trust others and is willing to depend on them. 
+            But someone who is insecurely attached may spend too much time worrying that a partner will abandon them. Take this test to see your profile.
+        </p>
+        <button class="start-btn" onclick="startQuiz()">Begin Assessment</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div class="progress-container"><div id="progress-bar"></div></div>
+        <p id="question-number" style="color: #999; font-size: 0.9rem;">Question 1 of 25</p>
+        <span id="question-text" class="question-text">Loading...</span>
+        <div class="options-list">
+            <button class="option-btn" onclick="handleAnswer(5)">Strongly Agree</button>
+            <button class="option-btn" onclick="handleAnswer(4)">Agree</button>
+            <button class="option-btn" onclick="handleAnswer(3)">Neutral</button>
+            <button class="option-btn" onclick="handleAnswer(2)">Disagree</button>
+            <button class="option-btn" onclick="handleAnswer(1)">Strongly Disagree</button>
+        </div>
+        <button id="back-btn" class="back-btn" onclick="goBack()">← Back</button>
+    </div>
+
+    <div id="result-screen">
+        <h1 style="text-align: center;">Your Results</h1>
+        
+        <div class="score-row">
+            <div class="score-label"><span>Anxiety Level</span><span id="anx-pct">0%</span></div>
+            <div class="score-bar-bg"><div id="anx-bar" class="score-bar-fill" style="width: 0%"></div></div>
+        </div>
+        <div class="score-row">
+            <div class="score-label"><span>Avoidance Level</span><span id="avo-pct">0%</span></div>
+            <div class="score-bar-bg"><div id="avo-bar" class="score-bar-fill" style="width: 0%"></div></div>
+        </div>
+
+        <h2>Understanding the Styles</h2>
+        <div id="style-list">
+            <div class="style-card" id="card-secure">
+                <strong>Secure</strong>
+                <p>Comfortable with intimacy and independence. You balance being close to others with being your own person without excessive fear of rejection.</p>
+            </div>
+            <div class="style-card" id="card-anxious">
+                <strong>Anxious-Preoccupied</strong>
+                <p>Deeply values closeness but often worries about a partner's commitment. You may seek high levels of intimacy and reassurance.</p>
+            </div>
+            <div class="style-card" id="card-dismissive">
+                <strong>Dismissive-Avoidant</strong>
+                <p>Prioritizes independence and self-reliance. You may feel stifled by too much closeness and tend to keep emotional distance.</p>
+            </div>
+            <div class="style-card" id="card-fearful">
+                <strong>Fearful-Avoidant</strong>
+                <p>Desires closeness but fears getting hurt. This creates a "push-pull" dynamic where you want connection but find it hard to trust.</p>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button class="start-btn" style="margin-top:20px; width:100%;" onclick="location.reload()">Retake Quiz</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { text: "I often worry that people I care about will leave me.", type: "anxiety" },
+        { text: "I need a lot of reassurance that I am loved and valued.", type: "anxiety" },
+        { text: "I tend to get very upset when a partner or friend is unavailable.", type: "anxiety" },
+        { text: "I often worry that I love others more than they love me.", type: "anxiety" },
+        { text: "I feel anxious if I don't hear back from someone immediately.", type: "anxiety" },
+        { text: "I find myself checking my phone constantly for messages.", type: "anxiety" },
+        { text: "I worry that if I'm not perfect, people will lose interest in me.", type: "anxiety" },
+        { text: "I often feel 'needy' or 'clinging' in my relationships.", type: "anxiety" },
+        { text: "I am very sensitive to small changes in a friend's mood.", type: "anxiety" },
+        { text: "I fear being abandoned or rejected by those I am close to.", type: "anxiety" },
+        { text: "I overanalyze my interactions with others to find signs of trouble.", type: "anxiety" },
+        { text: "I feel lonely even when I am in a relationship.", type: "anxiety" },
+        { text: "I prefer not to open up too much to other people.", type: "avoidance" },
+        { text: "I value my independence more than close relationships.", type: "avoidance" },
+        { text: "I feel uncomfortable when people get too close to me.", type: "avoidance" },
+        { text: "I tend to withdraw when a relationship becomes too intense.", type: "avoidance" },
+        { text: "I find it difficult to depend on others for emotional support.", type: "avoidance" },
+        { text: "I prefer to handle my problems on my own.", type: "avoidance" },
+        { text: "I get nervous when someone wants to be very intimate with me.", type: "avoidance" },
+        { text: "I often keep my partners or friends at a distance.", type: "avoidance" },
+        { text: "I find it hard to share my true feelings with others.", type: "avoidance" },
+        { text: "I am wary of people who want to spend all their time with me.", type: "avoidance" },
+        { text: "I don't like it when others rely on me for their happiness.", type: "avoidance" },
+        { text: "I feel that most people are too emotionally demanding.", type: "avoidance" },
+        { text: "I am generally comfortable trusting others.", type: "secure-check" }
+    ];
+
+    let currentStep = 0;
+    let scores = { anxiety: [], avoidance: [] };
+
+    function startQuiz() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const q = questions[currentStep];
+        document.getElementById('question-text').innerText = q.text;
+        document.getElementById('question-number').innerText = `Question ${currentStep + 1} of ${questions.length}`;
+        document.getElementById('progress-bar').style.width = `${(currentStep / questions.length) * 100}%`;
+        document.getElementById('back-btn').style.visibility = (currentStep === 0) ? 'hidden' : 'visible';
+    }
+
+    function handleAnswer(val) {
+        const q = questions[currentStep];
+        if (q.type === 'anxiety') scores.anxiety.push(val);
+        else if (q.type === 'avoidance') scores.avoidance.push(val);
+        else if (q.type === 'secure-check') { scores.anxiety.push(6 - val); scores.avoidance.push(6 - val); }
+
+        if (currentStep < questions.length - 1) { currentStep++; loadQuestion(); } 
+        else { showResults(); }
+    }
+
+    function goBack() {
+        if (currentStep > 0) {
+            currentStep--;
+            const q = questions[currentStep];
+            if (q.type === 'anxiety') scores.anxiety.pop();
+            else if (q.type === 'avoidance') scores.avoidance.pop();
+            else { scores.anxiety.pop(); scores.avoidance.pop(); }
+            loadQuestion();
+        }
+    }
+
+    function showResults() {
+        const calcAvg = (arr) => (arr.reduce((a,b) => a+b, 0) / arr.length);
+        const avgAnx = calcAvg(scores.anxiety);
+        const avgAvo = calcAvg(scores.avoidance);
+        
+        // Convert 1-5 scale to percentage (1=0%, 5=100%)
+        const anxPct = Math.round(((avgAnx - 1) / 4) * 100);
+        const avoPct = Math.round(((avgAvo - 1) / 4) * 100);
+
+        document.getElementById('anx-pct').innerText = anxPct + '%';
+        document.getElementById('anx-bar').style.width = anxPct + '%';
+        document.getElementById('avo-pct').innerText = avoPct + '%';
+        document.getElementById('avo-bar').style.width = avoPct + '%';
+
+        const threshold = 3.0;
+        let finalId = "";
+        if (avgAnx <= threshold && avgAvo <= threshold) finalId = "card-secure";
+        else if (avgAnx > threshold && avgAvo <= threshold) finalId = "card-anxious";
+        else if (avgAnx <= threshold && avgAvo > threshold) finalId = "card-dismissive";
+        else finalId = "card-fearful";
+
+        document.getElementById(finalId).classList.add('highlight-card');
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+    }
+</script>
+</body>
+</html>
